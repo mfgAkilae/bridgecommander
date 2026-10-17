@@ -20,7 +20,10 @@ double now_sec(void)
 
 /* [Fixes] keys that only the script layer reads (bcmpdll.config), default on */
 ScriptKey g_scriptKeys[] = {
-    {"FixGameScripts", 1},
+    {"FixScoring", 1},
+    {"FixScoreboard", 1},
+    {"FixTeams", 1},
+    {"FixGameFlow", 1},
     {NULL, 0},
 };
 

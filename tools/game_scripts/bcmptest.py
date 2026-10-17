@@ -599,6 +599,7 @@ def InGame():
 		return
 	InstallHandlers()
 	AttackOnce()
+	LogScores()
 	if GameOver():
 		return
 	pPlayer = pGame.GetPlayer()
@@ -751,8 +752,72 @@ def InstallHandlers():
 	App.g_kEventManager.AddBroadcastPythonFuncHandler(App.ET_TORPEDO_FIRED, pMission, __name__ + '.OnTorpedoFired')
 	App.g_kEventManager.AddBroadcastPythonFuncHandler(App.ET_OBJECT_COLLISION, pMission, __name__ + '.OnCollision')
 	App.g_kEventManager.AddBroadcastPythonFuncHandler(App.ET_HOST_OBJECT_COLLISION, pMission, __name__ + '.OnHostCollision')
+	App.g_kEventManager.AddBroadcastPythonFuncHandler(App.ET_NETWORK_MESSAGE_EVENT, pMission, __name__ + '.OnNetMessage')
 	g_bHandlers = 1
 	Log('X HANDLERS %d' % Now())
+
+g_fNextScores = 0
+
+def LogScores():
+	"""Every 5 s: the mission's score tables (X SCORES t id:kills/deaths/score/team ...) and which
+	ships this machine has in its friend/foe groups and, in Mission 5, in the starbase's attacker
+	group (X GROUPS t ship:F|E|-[A] ...)."""
+	global g_fNextScores
+	t = Now()
+	if t < g_fNextScores:
+		return
+	g_fNextScores = t + 5000
+	try:
+		pMod = MissionModule('')
+	except:
+		return
+	lParts = []
+	dTeams = {}
+	if hasattr(pMod, 'g_kTeamDictionary'):
+		dTeams = pMod.g_kTeamDictionary
+	lIDs = pMod.g_kKillsDictionary.keys()
+	for iID in pMod.g_kScoresDictionary.keys() + pMod.g_kDeathsDictionary.keys():
+		if iID not in lIDs:
+			lIDs.append(iID)
+	lIDs.sort()
+	for iID in lIDs:
+		lParts.append('%d:%d/%d/%d/%s' % (iID, pMod.g_kKillsDictionary.get(iID, -1), pMod.g_kDeathsDictionary.get(iID, -1), int(pMod.g_kScoresDictionary.get(iID, -1)), str(dTeams.get(iID, '-'))))
+	Log('X SCORES %d %s' % (t, string.join(lParts, ' ')))
+	import MissionLib
+	pMission = MissionLib.GetMission()
+	if not pMission:
+		return
+	pFriendly = pMission.GetFriendlyGroup()
+	pEnemy = pMission.GetEnemyGroup()
+	pAttackers = None
+	if hasattr(pMod, 'g_pAttackerGroup'):
+		pAttackers = pMod.g_pAttackerGroup
+	lParts = []
+	for (iID, pShip) in GetShips():
+		sName = pShip.GetName()
+		sFlag = '-'
+		if pFriendly.IsNameInGroup(sName):
+			sFlag = 'F'
+		elif pEnemy.IsNameInGroup(sName):
+			sFlag = 'E'
+		if pAttackers and pAttackers.IsNameInGroup(sName):
+			sFlag = sFlag + 'A'
+		lParts.append('%s:%s' % (ShipName(pShip), sFlag))
+	Log('X GROUPS %d %s' % (t, string.join(lParts, ' ')))
+
+def OnNetMessage(pObject, pEvent):
+	# X ENDMSG t from reason: every END_GAME message this machine receives
+	try:
+		pMessage = pEvent.GetMessage()
+		if not App.IsNull(pMessage) and pMessage.GetDataLength() >= 5:
+			kStream = pMessage.GetBufferStream()
+			iType = ord(kStream.ReadChar())
+			iReason = kStream.ReadInt()
+			kStream.Close()
+			if iType == App.MAX_MESSAGE_TYPES + 13:
+				Log('X ENDMSG %d %d %d' % (Now(), pMessage.GetFromID(), iReason))
+	except:
+		pass
 
 def ShipName(pShip):
 	# one field in the telemetry lines
