@@ -292,6 +292,13 @@ def main():
     failures = []
     if any(code != 0 for code in results):
         failures.append('process return codes %r' % results)
+    for role, _name, _addr, _port in roles[1:]:
+        path = os.path.join(out, 'tlog_%s.txt' % role)
+        text = open(path, 'r', errors='replace').read() if os.path.isfile(path) else ''
+        joined = any(line.startswith('X STATE ') and line.rstrip().endswith(' ingame')
+                     for line in text.splitlines())
+        if not joined:
+            failures.append('%s never reached ingame (%s)' % (role, os.path.basename(path)))
     if a.attack:
         checks = [
             ('tlog_client.txt', 'X ATTACK ', 'attack script did not run'),

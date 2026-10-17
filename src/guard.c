@@ -330,12 +330,12 @@ static Endpoint *endpoint_find(SOCKET s, const struct sockaddr_in *from)
     return NULL;
 }
 
-static int endpoint_uid_in_use(DWORD uid)
+static int endpoint_identity_in_use(ULONG ip, DWORD uid)
 {
     int i;
     for (i = 0; i < MAX_ENDPOINTS; i++)
         if ((g_endpoints[i].state == 1 || g_endpoints[i].state == 2) &&
-            g_endpoints[i].uid == uid)
+            g_endpoints[i].ip == ip && g_endpoints[i].uid == uid)
             return 1;
     return 0;
 }
@@ -647,11 +647,14 @@ static int bind_sender(SOCKET s, const struct sockaddr_in *from, const BYTE *pac
             int shapeOk = count == 1 && only_type(slices, count, 3);
             int uidOk = shapeOk && connect_uid(packet, &slices[0], &uid);
             int roomOk = below_player_limit();
-            int uidInUse = uidOk && endpoint_uid_in_use(uid);
-            if (sender != -1 || !shapeOk || !roomOk || !uidOk || uidInUse) {
+            int identityInUse = uidOk && endpoint_identity_in_use(from->sin_addr.s_addr, uid);
+            /* Stock clients may share this opaque Connect UID.  Only the native
+             * identity tuple (source IP, UID) must be unique: TGNetPlayer does not
+             * retain a source port to disambiguate two such pending sessions. */
+            if (sender != -1 || !shapeOk || !roomOk || !uidOk || identityInUse) {
                 if (g_transportDrops < 32)
-                    logf("network guard: connect rejected sender=%d count=%d shape=%d room=%d uid=%d duplicate=%d",
-                         sender, count, shapeOk, roomOk, uidOk, uidInUse);
+                    logf("network guard: connect rejected sender=%d count=%d shape=%d room=%d uidValid=%d ambiguous=%d",
+                         sender, count, shapeOk, roomOk, uidOk, identityInUse);
                 goto done;
             }
             ep = endpoint_alloc(s, from);
