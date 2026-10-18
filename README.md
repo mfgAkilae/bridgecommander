@@ -1,5 +1,9 @@
 # Star Trek: Bridge Commander – multiplayer fix
 
+Current release: **v2.0.1**. It supersedes the withdrawn v2.0.0 release, fixes
+its multi-client join regression, and includes the scoring, scoreboard, team
+and game-flow script fixes described below.
+
 Multiplayer games of *Star Trek: Bridge Commander* (Totally Games / Activision, 2002) are known for
 their bad network code:
 
@@ -79,6 +83,14 @@ are game units; ships fly at about 4–6 units/s. Details: [`docs/measurements.m
 | Ramming: an AI ship a client rams takes damage | 0 of 17 | 21 of 21 | v1.7.5 |
 | Malformed or forged UDP/GAME messages reach native handlers | accepted before ownership checks | rejected at the authenticated receive boundary | v2.0.0 |
 | Guaranteed messages expire or survive sequence wrap incorrectly | possible silent loss/stale queue copy | retained to ACK; stale wrap copies dropped | v2.0.0 |
+| Stock clients sharing the same default Connect UID | second client rejected | five clients joined and reached the game | v2.0.1 |
+
+**Scoring, scoreboard, teams and game flow**
+
+v2.0.1 corrects score attribution and reset, late-join and departed-player
+scoreboard entries, team lookup and friend/foe handling, and host-authoritative
+round start/end flow. The four groups can be controlled independently with
+`FixScoring`, `FixScoreboard`, `FixTeams` and `FixGameFlow` in `bcmpfix.ini`.
 
 ## Installation
 
@@ -191,6 +203,8 @@ What bcmpfix does about it:
 | 21 | UDP framing, endpoint identity, sender IDs, fragments and queue bounds are validated before decoded data reaches the game (`GuardNetwork`, v2.0.0) |
 | 22 | GAME messages are checked for direction, class, length and object ownership before relay or dispatch; host-only script messages cannot be forged (`ValidateGameMessages`, `HostOnlyScriptMessages`, v2.0.0) |
 | 23 | guaranteed messages remain queued until ACK, disconnect waits are bounded, sequence wrap retires stale copies and respawn lookup prefers the living ship (v2.0.0) |
+| 24 | Connect admission treats a UID as unique per source IP, so independent stock clients sharing the default UID can join (`GuardNetwork`, v2.0.1) |
+| 25 | Python mission wrappers correct scoring, scoreboard, teams and round flow (`FixScoring`, `FixScoreboard`, `FixTeams`, `FixGameFlow`, v2.0.1) |
 
 ## Verification
 

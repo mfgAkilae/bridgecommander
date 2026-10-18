@@ -1,5 +1,8 @@
 # bcmpfix – Multiplayer fixes for Star Trek: Bridge Commander 1.1
 
+Current release: **v2.0.1**. It supersedes the withdrawn v2.0.0 release and
+fixes the multi-client join regression in that release.
+
 bcmpfix fixes the synchronisation errors in Bridge Commander multiplayer:
 
 - Ships jump or teleport to other places.
@@ -111,7 +114,7 @@ Since v1.7.4 a bank on the other screens also aims at the target and point its o
   to `bcmpfix.log`.
 
 `ValidateGameMessages` and `HostOnlyScriptMessages` require authenticated sender
-identity and therefore implicitly enable `GuardNetwork`. A v2.0.0 host was tested
+identity and therefore implicitly enable `GuardNetwork`. A v2.0.1 host was tested
 with an original unmodified client; all players should still update so every peer
 also rejects hostile traffic locally.
 
@@ -131,6 +134,17 @@ also rejects hostile traffic locally.
 - **Script errors in windowed mode:** Any script error opened the "TG Python Exception Debug Console" in a separate window, and the game waited for keyboard input there. bcmpfix writes the error to `bcmpfix.log` and the game continues, as it does in fullscreen.
 
 You can turn off each fix separately in `bcmpfix.ini`. The file has comments.
+
+### 7. Scoring, scoreboard, teams and game flow
+
+- **Scoring:** Corrects killer attribution, duplicate damage, self-kills,
+  round-end reasons and score-state reset (`FixScoring=1`).
+- **Scoreboard:** Keeps late joiners, ordering and departed-player entries
+  consistent (`FixScoreboard=1`).
+- **Teams:** Corrects team lookup, friend/foe classification, team chat, team
+  kills and starbase friendly fire (`FixTeams=1`).
+- **Game flow:** Corrects dedicated-server start, limit reset, round clock
+  restart and host-authoritative END_GAME handling (`FixGameFlow=1`).
 
 ## Measurements
 
