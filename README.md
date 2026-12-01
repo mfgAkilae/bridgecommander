@@ -1,5 +1,7 @@
 # Star Trek: Bridge Commander – multiplayer fix
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/mfgakilae)
+
 Current release: **v2.0.1**. It supersedes the withdrawn v2.0.0 release, fixes
 its multi-client join regression, and includes the scoring, scoreboard, team
 and game-flow script fixes described below.
